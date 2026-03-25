@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>업로드 인디케이터 — 적용 가이드</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Pretendard', sans-serif; background: #F2F3F5; color: #1A1B1C; }
+
+    .container { max-width: 860px; margin: 0 auto; padding: 48px 24px 80px; }
+
+    h1 { font-size: 26px; font-weight: 700; line-height: 32px; margin-bottom: 8px; }
+    .subtitle { font-size: 14px; font-weight: 400; line-height: 20px; color: #94999E; margin-bottom: 40px; }
+
+    h2 {
+      font-size: 18px; font-weight: 700; line-height: 24px;
+      padding-bottom: 12px; border-bottom: 2px solid #17A1FF;
+      margin: 40px 0 20px;
+    }
+
+    h3 { font-size: 15px; font-weight: 700; line-height: 20px; margin: 24px 0 12px; color: #41454D; }
+
+    p, li { font-size: 14px; font-weight: 400; line-height: 22px; color: #41454D; }
+    ul { padding-left: 20px; margin-bottom: 16px; }
+    li { margin-bottom: 6px; }
+
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(26,27,28,0.08);
+    }
+
+    pre {
+      background: #2E3138;
+      color: #E5E7EA;
+      border-radius: 6px;
+      padding: 20px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 20px;
+      margin: 12px 0 16px;
+    }
+    pre code { font-family: 'SF Mono', 'Fira Code', monospace; }
+    .tag { color: #6FC5FF; }
+    .attr { color: #1BC481; }
+    .str { color: #FE883C; }
+    .cmt { color: #94999E; }
+    .fn { color: #54B6FF; }
+    .kw { color: #FF0322; }
+
+    .file-link {
+      display: inline-block;
+      background: #F1F9FF;
+      color: #17A1FF;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 4px;
+      text-decoration: none;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+    .file-link:hover { background: #BFE4FF; }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+    .nav a {
+      font-size: 13px;
+      font-weight: 500;
+      color: #17A1FF;
+      text-decoration: none;
+      padding: 8px 16px;
+      border: 1px solid #17A1FF;
+      border-radius: 4px;
+    }
+    .nav a:hover { background: #F1F9FF; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>파일 업로드 인디케이터 적용 가이드</h1>
+  <p class="subtitle">미니인턴 m클래스 이벤트 신청 — 디자인시스템 적용 로딩 인디케이터</p>
+
+  <div class="nav">
+    <a href="index.html">쇼케이스 보기</a>
+    <a href="sample.html">인터랙티브 샘플</a>
+  </div>
+
+  <h2>파일 구성</h2>
+  <div class="card">
+    <a class="file-link" href="upload-indicator.css">upload-indicator.css</a>
+    <a class="file-link" href="upload-indicator.js">upload-indicator.js</a>
+    <p style="margin-top: 12px;">위 2개 파일을 프로젝트에 추가하면 됩니다.</p>
+  </div>
+
+  <h2>Step 1 — CSS/JS 추가</h2>
+  <div class="card">
+<pre><code><span class="cmt">&lt;!-- head 태그 안에 CSS 추가 --&gt;</span>
+<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="str">"stylesheet"</span> <span class="attr">href</span>=<span class="str">"upload-indicator.css"</span><span class="tag">&gt;</span>
+
+<span class="cmt">&lt;!-- body 하단에 JS 추가 --&gt;</span>
+<span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="str">"upload-indicator.js"</span><span class="tag">&gt;&lt;/script&gt;</span></code></pre>
+  </div>
+
+  <h2>Step 2 — HTML 삽입</h2>
+  <div class="card">
+    <p>기존 파일 업로드 영역에 아래 HTML을 추가합니다.<br>
+    (업로드 버튼 바로 위에 넣으면 됩니다)</p>
+<pre><code><span class="cmt">&lt;!-- 로딩 인디케이터 --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"upload-overlay"</span> <span class="attr">id</span>=<span class="str">"uploadOverlay"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"spinner"</span><span class="tag">&gt;&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"upload-info"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"status-text"</span> <span class="attr">id</span>=<span class="str">"statusText"</span><span class="tag">&gt;&lt;/div&gt;</span>
+    <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"sub-text"</span> <span class="attr">id</span>=<span class="str">"subText"</span><span class="tag">&gt;&lt;/div&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+  </div>
+
+  <h2>Step 3 — JS 호출</h2>
+  <div class="card">
+    <p>기존 업로드 로직에서 3개 함수만 호출하면 됩니다.</p>
+
+    <h3>업로드 시작 시</h3>
+<pre><code><span class="fn">uploadIndicator</span>.<span class="fn">start</span>(file.name, file.size);
+<span class="cmt">// 버튼 비활성화도 같이</span>
+btnUpload.disabled = <span class="kw">true</span>;</code></pre>
+
+    <h3>업로드 성공 시 (서버 201 응답)</h3>
+<pre><code><span class="fn">uploadIndicator</span>.<span class="fn">success</span>(<span class="kw">function</span>() {
+  <span class="cmt">// 1초 후 실행됨 — 파일명 표시 등 후처리</span>
+  btnUpload.disabled = <span class="kw">false</span>;
+});</code></pre>
+
+    <h3>업로드 실패 시</h3>
+<pre><code><span class="cmt">// 서버 오류</span>
+<span class="fn">uploadIndicator</span>.<span class="fn">error</span>(<span class="str">'서버 오류가 발생했습니다. 다시 시도해 주세요.'</span>);
+
+<span class="cmt">// 타임아웃</span>
+<span class="fn">uploadIndicator</span>.<span class="fn">error</span>(<span class="str">'업로드 시간이 초과되었습니다. 네트워크 확인 후 다시 시도해 주세요.'</span>);</code></pre>
+  </div>
+
+  <h2>적용 예시 (XMLHttpRequest)</h2>
+  <div class="card">
+<pre><code><span class="kw">function</span> <span class="fn">uploadFile</span>(file) {
+  <span class="fn">uploadIndicator</span>.<span class="fn">start</span>(file.name, file.size);
+  btnUpload.disabled = <span class="kw">true</span>;
+
+  <span class="kw">var</span> formData = <span class="kw">new</span> FormData();
+  formData.append(<span class="str">'file'</span>, file);
+
+  <span class="kw">var</span> xhr = <span class="kw">new</span> XMLHttpRequest();
+  xhr.open(<span class="str">'POST'</span>, <span class="str">'/api/file'</span>);
+  xhr.timeout = 180000; <span class="cmt">// 3분 타임아웃</span>
+
+  xhr.<span class="fn">onload</span> = <span class="kw">function</span>() {
+    <span class="kw">if</span> (xhr.status === 200 || xhr.status === 201) {
+      <span class="fn">uploadIndicator</span>.<span class="fn">success</span>(<span class="kw">function</span>() {
+        btnUpload.disabled = <span class="kw">false</span>;
+        <span class="cmt">// 파일명 표시 등 후처리</span>
+      });
+    } <span class="kw">else</span> {
+      <span class="fn">uploadIndicator</span>.<span class="fn">error</span>(<span class="str">'서버 오류가 발생했습니다. 다시 시도해 주세요.'</span>);
+      btnUpload.disabled = <span class="kw">false</span>;
+    }
+  };
+
+  xhr.<span class="fn">ontimeout</span> = <span class="kw">function</span>() {
+    <span class="fn">uploadIndicator</span>.<span class="fn">error</span>(<span class="str">'업로드 시간이 초과되었습니다. 네트워크 확인 후 다시 시도해 주세요.'</span>);
+    btnUpload.disabled = <span class="kw">false</span>;
+  };
+
+  xhr.<span class="fn">onerror</span> = <span class="kw">function</span>() {
+    <span class="fn">uploadIndicator</span>.<span class="fn">error</span>(<span class="str">'네트워크 오류가 발생했습니다. 다시 시도해 주세요.'</span>);
+    btnUpload.disabled = <span class="kw">false</span>;
+  };
+
+  xhr.send(formData);
+}</code></pre>
+  </div>
+
+  <h2>디자인 토큰 참조</h2>
+  <div class="card">
+    <h3>컬러</h3>
+    <ul>
+      <li><strong>Blue_500</strong> #17A1FF — 메인 컬러 (스피너, 상태 텍스트)</li>
+      <li><strong>Blue_100</strong> #F1F9FF — 인디케이터 배경</li>
+      <li><strong>Gray_300</strong> #E5E7EA — 스피너 트랙</li>
+      <li><strong>Gray_500</strong> #B5B9BE — 보조 텍스트</li>
+      <li><strong>Green_500</strong> #1BC481 — 성공 상태</li>
+      <li><strong>Red_500</strong> #FF0322 — 실패 상태</li>
+    </ul>
+    <h3>타이포그래피</h3>
+    <ul>
+      <li><strong>ptd_m_14</strong> Pretendard Medium 14px/20px — 상태 텍스트</li>
+      <li><strong>ptd_r_12</strong> Pretendard Regular 12px/16px — 보조 텍스트</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>

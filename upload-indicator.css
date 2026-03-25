@@ -1,0 +1,87 @@
+/* ============================================
+   파일 업로드 로딩 인디케이터
+   미니인턴 디자인시스템 컬러/타이포 적용
+   ============================================ */
+
+/* 로딩 인디케이터 컨테이너 */
+.upload-overlay {
+  display: none;
+  background: #F1F9FF;            /* Blue_100 */
+  border-radius: 4px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  align-items: center;
+  gap: 14px;
+}
+
+/* 스피너 */
+.upload-overlay .spinner {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border: 3px solid #E5E7EA;      /* Gray_300 */
+  border-top: 3px solid #17A1FF;  /* Blue_500 */
+  border-radius: 50%;
+  animation: upload-spin 0.8s linear infinite;
+}
+
+@keyframes upload-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 텍스트 영역 */
+.upload-overlay .upload-info {
+  flex: 1;
+}
+
+.upload-overlay .status-text {
+  font-size: 14px;
+  font-weight: 500;               /* ptd_m_14 */
+  line-height: 20px;
+  letter-spacing: 0;
+  color: #17A1FF;                  /* Blue_500 */
+  margin-bottom: 2px;
+}
+
+.upload-overlay .sub-text {
+  font-size: 12px;
+  font-weight: 400;               /* ptd_r_12 */
+  line-height: 16px;
+  letter-spacing: 0;
+  color: #B5B9BE;                  /* Gray_500 */
+}
+
+/* === 성공 상태 === */
+.upload-overlay.success .spinner {
+  border: 3px solid #1BC481;       /* Green_500 */
+  animation: none;
+}
+.upload-overlay.success .spinner::after {
+  content: '\2713';
+  display: block;
+  color: #1BC481;                  /* Green_500 */
+  font-size: 16px;
+  text-align: center;
+  line-height: 22px;
+}
+.upload-overlay.success .status-text {
+  color: #1BC481;                  /* Green_500 */
+}
+
+/* === 실패 상태 === */
+.upload-overlay.error .spinner {
+  border: 3px solid #FF0322;       /* Red_500 */
+  animation: none;
+}
+.upload-overlay.error .spinner::after {
+  content: '!';
+  display: block;
+  color: #FF0322;                  /* Red_500 */
+  font-size: 16px;
+  font-weight: bold;
+  text-align: center;
+  line-height: 22px;
+}
+.upload-overlay.error .status-text {
+  color: #FF0322;                  /* Red_500 */
+}
