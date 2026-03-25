@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>파일 업로드 인디케이터 쇼케이스</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Pretendard', sans-serif; background: #F2F3F5; padding: 60px 40px; }
+
+    /* 쇼케이스 헤더 */
+    .showcase-header {
+      max-width: 1200px;
+      margin: 0 auto 48px;
+    }
+    .showcase-header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 32px;
+      color: #1A1B1C;
+      margin-bottom: 8px;
+    }
+    .showcase-header p {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      color: #94999E;
+    }
+
+    /* 케이스 그리드 */
+    .case-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* 케이스 카드 */
+    .case-card {
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(26,27,28,0.08);
+    }
+
+    .case-label {
+      padding: 16px 24px;
+      background: #FAFBFC;
+      border-bottom: 1px solid #E5E7EA;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .case-label .badge {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 16px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      color: #fff;
+    }
+    .badge.default { background: #17A1FF; }
+    .badge.loading { background: #17A1FF; }
+    .badge.success { background: #1BC481; }
+    .badge.error { background: #FF0322; }
+    .badge.disabled { background: #B5B9BE; }
+
+    .case-label .case-name {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      color: #1A1B1C;
+    }
+
+    .case-label .case-desc {
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+      color: #94999E;
+      margin-left: auto;
+    }
+
+    /* 폼 영역 (실제 UI 재현) */
+    .form-section { padding: 0; }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 24px;
+      color: #1A1B1C;
+      padding: 20px 24px 16px;
+      border-bottom: 2px solid #17A1FF;
+    }
+
+    .form-row {
+      display: flex;
+      border-bottom: 1px solid #E5E7EA;
+      min-height: 80px;
+    }
+
+    .form-label {
+      width: 200px;
+      min-width: 200px;
+      padding: 24px 16px;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      color: #FF0322;
+    }
+
+    .form-content {
+      flex: 1;
+      padding: 16px 24px;
+    }
+
+    /* 파일 표시 */
+    .file-display {
+      background: #F1F9FF;
+      border-radius: 4px;
+      padding: 14px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      color: #17A1FF;
+    }
+    .file-display .file-icon { width: 24px; height: 24px; }
+    .file-display .file-name { flex: 1; }
+
+    /* 버튼 */
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .btn-upload {
+      background: #17A1FF;
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 4px;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+    }
+    .btn-upload.is-disabled {
+      background: #BFE4FF;
+      color: #fff;
+    }
+
+    .btn-download {
+      background: #fff;
+      color: #1A1B1C;
+      border: 1px solid #D2D4D7;
+      padding: 10px 24px;
+      border-radius: 4px;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+    }
+
+    .help-text {
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+      color: #B5B9BE;
+    }
+
+    /* 로딩 인디케이터 */
+    .upload-overlay {
+      background: #F1F9FF;
+      border-radius: 4px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border: 3px solid #E5E7EA;
+      border-top: 3px solid #17A1FF;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .upload-info { flex: 1; }
+    .upload-info .status-text {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      color: #17A1FF;
+      margin-bottom: 2px;
+    }
+    .upload-info .sub-text {
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+      color: #B5B9BE;
+    }
+
+    /* 성공 */
+    .upload-overlay.success .spinner {
+      border: 3px solid #1BC481;
+      animation: none;
+    }
+    .upload-overlay.success .spinner::after {
+      content: '✓';
+      display: block;
+      color: #1BC481;
+      font-size: 16px;
+      text-align: center;
+      line-height: 22px;
+    }
+    .upload-overlay.success .status-text { color: #1BC481; }
+
+    /* 실패 */
+    .upload-overlay.error .spinner {
+      border: 3px solid #FF0322;
+      animation: none;
+    }
+    .upload-overlay.error .spinner::after {
+      content: '!';
+      display: block;
+      color: #FF0322;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 22px;
+    }
+    .upload-overlay.error .status-text { color: #FF0322; }
+  </style>
+</head>
+<body>
+
+  <div class="showcase-header">
+    <h1>파일 업로드 인디케이터 — UI 케이스 쇼케이스</h1>
+    <p>미니인턴 m클래스 이벤트 신청 파일 업로드 개선안 · 디자인시스템 컬러/타이포 적용</p>
+  </div>
+
+  <div class="case-grid">
+
+    <!-- Case 1: Default (파일 선택 전) -->
+    <div class="case-card">
+      <div class="case-label">
+        <span class="badge default">Default</span>
+        <span class="case-name">파일 선택 전</span>
+        <span class="case-desc">초기 상태 — 파일 업로드 버튼만 노출</span>
+      </div>
+      <div class="form-section">
+        <div class="section-title">추가정보</div>
+        <div class="form-row">
+          <div class="form-label">파일 업로드 테스트 *</div>
+          <div class="form-content">
+            <div class="btn-group">
+              <button class="btn-upload">파일 업로드</button>
+              <button class="btn-download">양식 다운로드</button>
+            </div>
+            <p class="help-text">
+              * 파일이 여러개일 경우 압축하여 업로드해 주세요.<br>
+              * jpg, png, pdf, zip / 30MB 이하를 권장합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Case 2: 업로드 중 -->
+    <div class="case-card">
+      <div class="case-label">
+        <span class="badge loading">Loading</span>
+        <span class="case-name">파일 업로드 중</span>
+        <span class="case-desc">스피너 + 경과 시간 표시, 버튼 비활성화</span>
+      </div>
+      <div class="form-section">
+        <div class="section-title">추가정보</div>
+        <div class="form-row">
+          <div class="form-label">파일 업로드 테스트 *</div>
+          <div class="form-content">
+            <div class="upload-overlay">
+              <div class="spinner"></div>
+              <div class="upload-info">
+                <div class="status-text">파일 업로드 중... (12초 경과)</div>
+                <div class="sub-text">파트너형-카드뉴스-0206.zip (28.5 MB) · 잠시만 기다려 주세요</div>
+              </div>
+            </div>
+            <div class="btn-group">
+              <button class="btn-upload is-disabled">파일 업로드</button>
+              <button class="btn-download">양식 다운로드</button>
+            </div>
+            <p class="help-text">
+              * 파일이 여러개일 경우 압축하여 업로드해 주세요.<br>
+              * jpg, png, pdf, zip / 30MB 이하를 권장합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Case 3: 업로드 성공 (인디케이터) -->
+    <div class="case-card">
+      <div class="case-label">
+        <span class="badge success">Success</span>
+        <span class="case-name">업로드 완료 (인디케이터)</span>
+        <span class="case-desc">체크마크 + "업로드 완료!" 1초간 표시 후 파일명으로 전환</span>
+      </div>
+      <div class="form-section">
+        <div class="section-title">추가정보</div>
+        <div class="form-row">
+          <div class="form-label">파일 업로드 테스트 *</div>
+          <div class="form-content">
+            <div class="upload-overlay success">
+              <div class="spinner"></div>
+              <div class="upload-info">
+                <div class="status-text">업로드 완료!</div>
+              </div>
+            </div>
+            <div class="btn-group">
+              <button class="btn-upload">파일 업로드</button>
+              <button class="btn-download">양식 다운로드</button>
+            </div>
+            <p class="help-text">
+              * 파일이 여러개일 경우 압축하여 업로드해 주세요.<br>
+              * jpg, png, pdf, zip / 30MB 이하를 권장합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Case 4: 업로드 완료 (파일명 표시) -->
+    <div class="case-card">
+      <div class="case-label">
+        <span class="badge success">Complete</span>
+        <span class="case-name">업로드 완료 (파일명 표시)</span>
+        <span class="case-desc">최종 상태 — 파일명 노출, 재업로드 가능</span>
+      </div>
+      <div class="form-section">
+        <div class="section-title">추가정보</div>
+        <div class="form-row">
+          <div class="form-label">파일 업로드 테스트 *</div>
+          <div class="form-content">
+            <div class="file-display">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="#17A1FF"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+              <span class="file-name">파트너형-카드뉴스-0206.zip</span>
+            </div>
+            <div class="btn-group">
+              <button class="btn-upload">파일 업로드</button>
+              <button class="btn-download">양식 다운로드</button>
+            </div>
+            <p class="help-text">
+              * 파일이 여러개일 경우 압축하여 업로드해 주세요.<br>
+              * jpg, png, pdf, zip / 30MB 이하를 권장합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Case 5: 업로드 실패 (서버 오류) -->
+    <div class="case-card">
+      <div class="case-label">
+        <span class="badge error">Error</span>
+        <span class="case-name">업로드 실패 — 서버 오류</span>
+        <span class="case-desc">느낌표 + 오류 메시지 3초간 표시 후 초기 상태로 복귀</span>
+      </div>
+      <div class="form-section">
+        <div class="section-title">추가정보</div>
+        <div class="form-row">
+          <div class="form-label">파일 업로드 테스트 *</div>
+          <div class="form-content">
+            <div class="upload-overlay error">
+              <div class="spinner"></div>
+              <div class="upload-info">
+                <div class="status-text">업로드 실패</div>
+                <div class="sub-text">서버 오류가 발생했습니다. 다시 시도해 주세요.</div>
+              </div>
+            </div>
+            <div class="btn-group">
+              <button class="btn-upload">파일 업로드</button>
+              <button class="btn-download">양식 다운로드</button>
+            </div>
+            <p class="help-text">
+              * 파일이 여러개일 경우 압축하여 업로드해 주세요.<br>
+              * jpg, png, pdf, zip / 30MB 이하를 권장합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Case 6: 업로드 실패 (타임아웃) -->
+    <div class="case-card">
+      <div class="case-label">
+        <span class="badge error">Timeout</span>
+        <span class="case-name">업로드 실패 — 타임아웃</span>
+        <span class="case-desc">느린 네트워크 환경에서 시간 초과 시</span>
+      </div>
+      <div class="form-section">
+        <div class="section-title">추가정보</div>
+        <div class="form-row">
+          <div class="form-label">파일 업로드 테스트 *</div>
+          <div class="form-content">
+            <div class="upload-overlay error">
+              <div class="spinner"></div>
+              <div class="upload-info">
+                <div class="status-text">업로드 실패</div>
+                <div class="sub-text">업로드 시간이 초과되었습니다. 네트워크 확인 후 다시 시도해 주세요.</div>
+              </div>
+            </div>
+            <div class="btn-group">
+              <button class="btn-upload">파일 업로드</button>
+              <button class="btn-download">양식 다운로드</button>
+            </div>
+            <p class="help-text">
+              * 파일이 여러개일 경우 압축하여 업로드해 주세요.<br>
+              * jpg, png, pdf, zip / 30MB 이하를 권장합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+</body>
+</html>

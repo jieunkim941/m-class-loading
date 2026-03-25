@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>파일 업로드 로딩 인디케이터 샘플</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #fff; }
+
+    /* 전체 레이아웃 - 기존 UI와 동일한 2컬럼 */
+    .form-section {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 24px;
+      letter-spacing: 0;
+      color: #1A1B1C;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #17A1FF;
+      margin-bottom: 0;
+    }
+
+    .form-row {
+      display: flex;
+      border-bottom: 1px solid #E5E7EA;
+      min-height: 80px;
+    }
+
+    .form-label {
+      width: 200px;
+      min-width: 200px;
+      padding: 24px 16px;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      letter-spacing: 0;
+      color: #FF0322;
+      background: #fff;
+    }
+
+    .form-content {
+      flex: 1;
+      padding: 16px 24px;
+    }
+
+    /* 파일 표시 영역 - 기존 UI 스타일 */
+    .file-display {
+      background: #F1F9FF;
+      border-radius: 4px;
+      padding: 14px 20px;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      letter-spacing: 0;
+      color: #17A1FF;
+    }
+
+    .file-display .file-icon {
+      width: 24px;
+      height: 24px;
+    }
+
+    .file-display .file-name {
+      flex: 1;
+    }
+
+    /* 버튼 - 기존 UI 스타일 */
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .btn-upload {
+      background: #17A1FF;
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      letter-spacing: 0;
+    }
+    .btn-upload:hover { background: #0087E3; }
+    .btn-upload:active { background: #0087E3; }
+    .btn-upload:disabled {
+      background: #BFE4FF;
+      color: #fff;
+      cursor: not-allowed;
+    }
+
+    .btn-download {
+      background: #fff;
+      color: #1A1B1C;
+      border: 1px solid #D2D4D7;
+      padding: 10px 24px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      letter-spacing: 0;
+    }
+    .btn-download:hover {
+      background: #FAFBFC;
+      border-color: #B5B9BE;
+    }
+
+    .help-text {
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+      letter-spacing: 0;
+      color: #B5B9BE;
+    }
+
+    /* === 로딩 인디케이터 === */
+    .upload-overlay {
+      display: none;
+      background: #F1F9FF;
+      border-radius: 4px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border: 3px solid #E5E7EA;
+      border-top: 3px solid #17A1FF;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .upload-info {
+      flex: 1;
+    }
+
+    .upload-info .status-text {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      letter-spacing: 0;
+      color: #17A1FF;
+      margin-bottom: 2px;
+    }
+
+    .upload-info .sub-text {
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+      letter-spacing: 0;
+      color: #B5B9BE;
+    }
+
+    /* 성공 */
+    .upload-overlay.success .spinner {
+      border: 3px solid #1BC481;
+      animation: none;
+    }
+    .upload-overlay.success .spinner::after {
+      content: '✓';
+      display: block;
+      color: #1BC481;
+      font-size: 16px;
+      text-align: center;
+      line-height: 22px;
+    }
+    .upload-overlay.success .status-text { color: #1BC481; }
+
+    /* 실패 */
+    .upload-overlay.error .spinner {
+      border: 3px solid #FF0322;
+      animation: none;
+    }
+    .upload-overlay.error .spinner::after {
+      content: '!';
+      display: block;
+      color: #FF0322;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 22px;
+    }
+    .upload-overlay.error .status-text { color: #FF0322; }
+
+    /* 시뮬레이션 컨트롤 */
+    .sim-controls {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 20px;
+      background: #fffde7;
+      border: 1px dashed #f9a825;
+      border-radius: 8px;
+    }
+    .sim-controls h4 { margin-bottom: 12px; font-size: 14px; color: #555; }
+    .sim-controls label { font-size: 13px; color: #666; margin-right: 4px; }
+    .sim-controls select {
+      margin: 4px 16px 8px 0;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-section">
+    <div class="section-title">추가정보</div>
+
+    <div class="form-row">
+      <div class="form-label">파일 업로드 테스트 *</div>
+      <div class="form-content">
+
+        <!-- 파일 표시 (업로드 완료 후) -->
+        <div class="file-display" id="fileDisplay">
+          <svg class="file-icon" viewBox="0 0 24 24" fill="#17A1FF"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+          <span class="file-name" id="fileName"></span>
+        </div>
+
+        <!-- 로딩 인디케이터 (업로드 중) -->
+        <div class="upload-overlay" id="uploadOverlay">
+          <div class="spinner"></div>
+          <div class="upload-info">
+            <div class="status-text" id="statusText">파일 업로드 중...</div>
+            <div class="sub-text" id="subText"></div>
+          </div>
+        </div>
+
+        <!-- 버튼 -->
+        <div class="btn-group">
+          <button class="btn-upload" id="btnUpload" onclick="document.getElementById('fileInput').click()">파일 업로드</button>
+          <button class="btn-download">양식 다운로드</button>
+        </div>
+
+        <input type="file" id="fileInput" accept=".jpg,.png,.pdf,.zip" hidden>
+
+        <p class="help-text">
+          * 파일이 여러개일 경우 압축하여 업로드해 주세요.<br>
+          * jpg, png, pdf, zip / 30MB 이하를 권장합니다.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 시뮬레이션 컨트롤 (개발용) -->
+  <div class="sim-controls">
+    <h4>시뮬레이션 컨트롤 (개발 테스트용 - 실제 적용 시 제거)</h4>
+    <label>업로드 결과:</label>
+    <select id="simResult">
+      <option value="success">성공 (201)</option>
+      <option value="error">실패 (서버 오류)</option>
+      <option value="timeout">타임아웃</option>
+    </select>
+    <label>소요 시간:</label>
+    <select id="simDelay">
+      <option value="1000">1초</option>
+      <option value="3000" selected>3초</option>
+      <option value="10000">10초</option>
+      <option value="30000">30초</option>
+      <option value="180000">3분 (느린 네트워크)</option>
+    </select>
+  </div>
+
+<script>
+const fileInput = document.getElementById('fileInput');
+const btnUpload = document.getElementById('btnUpload');
+const fileDisplay = document.getElementById('fileDisplay');
+const fileName = document.getElementById('fileName');
+const uploadOverlay = document.getElementById('uploadOverlay');
+const statusText = document.getElementById('statusText');
+const subText = document.getElementById('subText');
+
+fileInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (file.size > 30 * 1024 * 1024) {
+    alert('30MB 이하 파일만 업로드 가능합니다.');
+    fileInput.value = '';
+    return;
+  }
+
+  simulateUpload(file);
+});
+
+function simulateUpload(file) {
+  const result = document.getElementById('simResult').value;
+  const delay = parseInt(document.getElementById('simDelay').value);
+
+  // 상태 초기화
+  uploadOverlay.className = 'upload-overlay';
+  uploadOverlay.style.display = 'flex';
+  fileDisplay.style.display = 'none';
+  btnUpload.disabled = true;
+  statusText.textContent = '파일 업로드 중...';
+  subText.textContent = file.name + ' (' + formatSize(file.size) + ') · 잠시만 기다려 주세요';
+
+  // 경과 시간 표시
+  const startTime = Date.now();
+  const timer = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    statusText.textContent = '파일 업로드 중... (' + elapsed + '초 경과)';
+  }, 1000);
+
+  setTimeout(() => {
+    clearInterval(timer);
+
+    if (result === 'success') {
+      showSuccess(file);
+    } else if (result === 'error') {
+      showError('서버 오류가 발생했습니다. 다시 시도해 주세요.');
+    } else {
+      showError('업로드 시간이 초과되었습니다. 네트워크 확인 후 다시 시도해 주세요.');
+    }
+  }, delay);
+}
+
+function showSuccess(file) {
+  uploadOverlay.className = 'upload-overlay success';
+  statusText.textContent = '업로드 완료!';
+  subText.textContent = '';
+
+  setTimeout(() => {
+    uploadOverlay.style.display = 'none';
+    fileDisplay.style.display = 'flex';
+    fileName.textContent = file.name;
+    btnUpload.disabled = false;
+  }, 1000);
+}
+
+function showError(message) {
+  uploadOverlay.className = 'upload-overlay error';
+  statusText.textContent = '업로드 실패';
+  subText.textContent = message;
+  btnUpload.disabled = false;
+
+  setTimeout(() => {
+    uploadOverlay.style.display = 'none';
+    fileInput.value = '';
+  }, 3000);
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+</script>
+
+</body>
+</html>
